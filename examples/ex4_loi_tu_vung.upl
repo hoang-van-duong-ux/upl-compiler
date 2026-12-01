@@ -1,0 +1,8 @@
+begin
+    int x1 = 10;
+    int 2abc = 5;                   // id bat dau bang so
+    int ab1c = 7;                   // chu so nam giua id
+    int y = x1 @ 3;                 // ky tu khong hop le '@'
+    bool b = x1 > 3 # 4;            // ky tu khong hop le '#'
+    print(x1 + y);
+end

@@ -1,0 +1,12 @@
+begin
+    int x = ;                              // dong 2: thieu bieu thuc sau '='
+    int y = 5
+    y = y + 1;                             // dong 3-4: thieu ';' sau 5 (bao loi tai 'y' o dong 4)
+    x = x + * 2;                           // dong 5: toan tu '*' dat sai cho
+    for (int i = 0; i > 3; i = i + 1) {
+        print(i + );                       // dong 7: thieu toan hang (loi ben trong khoi)
+        print(i);
+    }
+    print(y)                               // dong 10: thieu ';' (bao loi tai 'int' o dong 11)
+    int z = 1;
+end

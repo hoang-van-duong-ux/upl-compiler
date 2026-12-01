@@ -1,0 +1,21 @@
+begin
+    // Tinh tong 1..10 va in ra; dung id co chu so o cuoi (sum1, i2)
+    int sum1 = 0;
+    for (int i2 = 1; i2 > 0; i2 = i2 + 1) {
+        sum1 = sum1 + i2 * 2 + (3 + 4) * 5;
+        if (sum1 >= 100) then {
+            print(sum1);
+        } else {
+            bool ok = sum1 == 50;
+            print(ok);
+        }
+    }
+    for (; sum1 > 0; ) {          /* for voi cac phan rong */
+        sum1 = sum1 + 1;
+    }
+    bool flag = true;
+    do {
+        flag = false;
+    } while (flag == true);
+    print(1 + 2 * 3);
+end

@@ -1,0 +1,153 @@
+# Đặc tả triển khai BTL02 cho trình biên dịch UPL
+
+Tài liệu bàn giao cho lần triển khai tiếp theo. Mục tiêu là biên dịch một tệp UPL hợp lệ thành lớp chạy được trên JVM, đồng thời giải thích được quá trình chuyển từ AST qua TAC đến bytecode. Căn cứ chấm điểm là mục 2 và 3 của `BTL02_EN-2026-1.docx`. Các kết quả bên dưới là **kỳ vọng để kiểm thử**. Chỉ điền kết quả thực tế và đưa sản phẩm vào bộ nộp sau khi chạy compiler đã triển khai.
+
+## 1. Điểm bắt đầu trong project
+
+| Thành phần hiện có | Cách tiếp nối |
+|---|---|
+| `upl.l`, `upl.y` | Flex trả token và vị trí. Bison dựng AST, đếm lỗi và phục hồi ở dấu chấm phẩy. Hàm `main` nằm cuối `upl.y`. Sau `yyparse()`, hiện chương trình in AST rồi gọi `free_ast`. Gắn các pha mới trước khi giải phóng cây. |
+| `ast.h`, `ast.c` | Dùng lại `Node`. Danh sách lệnh bắt đầu ở `kids[0]` của `N_PROGRAM/N_BLOCK`, nối bằng `next`. Mỗi nút có `line`. `N_DECL` giữ tên ở `text`, kiểu ở `text2`. Nút định danh và đích phép gán đều cần liên kết tới khai báo. |
+| `Makefile`, `lextest.c` | Mở rộng target `upl` để liên kết các mô-đun mới, giữ công cụ kiểm tra lexer. Sửa nguồn `.l/.y` rồi tái sinh tệp Flex/Bison qua hệ thống build. Target `test` hiện duyệt ví dụ và in ra màn hình, cần thêm bước so sánh với kỳ vọng cho BTL02. |
+| `examples/`, `CFG.pdf`, `Báo cáo BTL01.pdf` | Giữ bộ ví dụ và tài liệu BTL01 làm mốc đối chiếu. Dùng grammar đang build làm căn cứ viết chương trình UPL thử nghiệm. |
+
+**Phương án thiết kế được chọn trong tài liệu.** Dùng phương án A của đề, sinh Jasmin từ TAC bằng C rồi dùng Jasmin Assembler tạo `.class`. Đề cho phép chọn một trong hai phương án. Jasmin giúp kiểm tra từng lệnh dịch qua tệp `.j` và phù hợp với project C hiện tại. Các quy ước về giá trị mặc định, thời điểm tên bắt đầu có hiệu lực và cách in bool dưới đây là quyết định thiết kế cho những điểm đề chưa ấn định.
+
+## 2. Phân tích ngữ nghĩa · 3,5 điểm
+
+Duyệt AST theo thứ tự xuất hiện của lệnh. Mỗi khai báo hợp lệ nhận một mã duy nhất, ví dụ `v0`. Bản ghi ký hiệu gồm mã, tên nguồn, kiểu, mã phạm vi và vị trí khai báo. Mỗi phạm vi biết phạm vi cha. Khi ra khỏi khối, đóng phạm vi tra cứu nhưng giữ bản ghi và liên kết từ AST cho đến khi sinh mã xong.
+
+- Tạo phạm vi gốc cho chương trình và phạm vi con cho mỗi khối. Hai nhánh của `if` là hai phạm vi độc lập. Tra cứu từ trong ra ngoài. Cho phép che tên ở phạm vi con. Khai báo trùng trong cùng phạm vi là lỗi, giữ liên kết đến khai báo đầu tiên để phân tích tiếp.
+- Với `for`, mở phạm vi trước phần khởi tạo và đóng sau cả vòng. Biến khai báo ở đầu vòng dùng được trong điều kiện, thân và cập nhật. Các tên khai báo trong thân chỉ có hiệu lực trong thân. Với `do ... while`, đóng khối thân trước khi phân tích điều kiện.
+- Quy ước khai báo có hiệu lực sau biểu thức khởi tạo. Ví dụ, trong khối con, `int x = x + 1;` đọc biến `x` bên ngoài nếu có. Nếu chưa có khai báo khả kiến, báo lỗi ở lần đọc. Với khai báo thiếu giá trị đầu, quy ước gán `0` cho int và `false` cho bool mỗi khi thực thi khai báo.
+
+| Cấu trúc | Kiểu hợp lệ và kết quả |
+|---|---|
+| Số, `true/false`, tên | Lần lượt có kiểu int, bool, kiểu của khai báo tìm thấy. Tên dùng để đọc hoặc gán phải được khai báo trước. |
+| Khởi tạo và gán | Kiểu biểu thức phải trùng kiểu biến. |
+| `+`, `*` | Hai int cho kết quả int. |
+| `>`, `>=` | Hai int cho kết quả bool. |
+| `==` | Hai toán hạng cùng kiểu int hoặc cùng kiểu bool cho kết quả bool. |
+| Điều kiện `if`, `do ... while`, `for` | Phải là bool. Riêng điều kiện bị bỏ trống ở `for` được hiểu là luôn đúng. |
+| `print(expr)` | Chấp nhận int hoặc bool. Mỗi lần in kết thúc một dòng. Quy ước hiển thị bool là `true` hoặc `false`. |
+
+Ghi lỗi ngữ nghĩa ra stderr theo dạng `tệp:dòng: semantic error: nguyên nhân`. Dùng dòng đã lưu trên AST. Nêu tên biến hoặc toán tử, kiểu cần và kiểu nhận được khi thích hợp. Với lỗi trùng tên, kèm dòng khai báo đầu. Dùng kiểu lỗi nội bộ cho biểu thức sai để tránh báo dây chuyền, đồng thời vẫn duyệt toán hạng, nhánh và câu lệnh độc lập. Nếu lexer/parser có lỗi, dừng trước pha ngữ nghĩa. Nếu ngữ nghĩa có lỗi, trả mã thoát khác 0 và dừng trước pha sinh mã.
+
+## 3. Sinh mã ba địa chỉ · 3 điểm
+
+Dùng biểu diễn quadruple theo mục 6.2 của Dragon Book. Mỗi bản ghi có dạng `(op, arg1, arg2, result)`. Toán hạng phân biệt hằng, mã biến, biến tạm và nhãn. Giữ kiểu của hằng, biến và biến tạm để backend chọn lệnh in đúng. Mã biến lấy từ liên kết đã giải ở pha ngữ nghĩa. Cấp mã tạm và nhãn duy nhất trong mỗi chương trình.
+
+| Quadruple (dấu gạch chỉ trường trống) | TAC văn bản |
+|---|---|
+| `(copy, x, –, d)` | `d = x` |
+| `(op, x, y, t)`, với op thuộc `+ * > >= ==` | `t = x op y` |
+| `(label, –, –, L)`, `(goto, –, –, L)` | `L:`, `goto L` |
+| `(ifFalse, x, –, L)` | `ifFalse x goto L` |
+| `(print, x, –, –)` | `print x` |
+
+Sinh biểu thức từ các nút con trước, mỗi phép toán trả về một biến tạm có kiểu. Nút khai báo và gán phát lệnh copy tới đúng mã biến. Nút print sinh biểu thức rồi phát lệnh print. Xuất TAC văn bản từ chính danh sách quadruple mà backend sẽ đọc.
+
+| Câu lệnh | Thứ tự sinh điều khiển |
+|---|---|
+| `if` | Tính điều kiện, nhảy tới cuối nếu sai, sinh nhánh then, đặt nhãn cuối. |
+| `if/else` | Nhảy tới else nếu sai. Sau then nhảy qua else tới cuối. Đặt nhãn else, sinh nhánh else, đặt nhãn cuối. |
+| `do ... while` | Đặt nhãn thân, sinh thân, tính điều kiện, nhảy tới cuối nếu sai, nhảy về thân nếu đúng. |
+| `for` | Sinh init một lần, đặt nhãn kiểm tra, tính điều kiện và nhảy ra nếu sai, sinh thân, sinh update, nhảy về kiểm tra. Bỏ qua init/update rỗng. Khi thiếu điều kiện, bỏ bước kiểm tra. |
+
+## 4. Sinh Java bytecode qua Jasmin · 3,5 điểm
+
+Backend đọc TAC có kiểu và sinh lớp, ví dụ `UplMain`, với `.super java/lang/Object` và `.method public static main([Ljava/lang/String;)V`. Kết thúc main bằng `return` và `.end method`. Tên lớp phải khớp với tên gọi khi chạy JVM. Compiler chịu trách nhiệm dịch từng phép TAC. Jasmin chỉ lắp ráp tệp lớp. Đề cấm đường vòng sinh mã nguồn Java rồi gọi javac và cấm thư viện thay toàn bộ bước dịch TAC.
+
+| TAC | Mẫu lệnh JVM/Jasmin |
+|---|---|
+| Hằng, biến và copy | Nạp hằng int bằng `ldc` hoặc lệnh hằng thích hợp. Bool dùng 0/1. Nạp biến hoặc tạm bằng `iload slot`. Ghi đích bằng `istore slot`. |
+| `+`, `*` | Nạp trái rồi phải, phát `iadd` hoặc `imul`, lưu kết quả. |
+| `>`, `>=`, `==` | Nạp hai toán hạng. Dùng `if_icmpgt`, `if_icmpge` hoặc `if_icmpeq` tới nhãn đúng. Nhánh sai đẩy 0 rồi nhảy tới điểm hợp. Nhánh đúng đẩy 1. Tại điểm hợp lưu kết quả bool. Dành vùng tên nhãn riêng cho backend. |
+| Nhãn và bước nhảy | Phát nhãn hoặc `goto`. Với `ifFalse`, nạp điều kiện rồi dùng `ifeq`. Vòng lặp dùng cùng quy tắc nhãn và bước nhảy. |
+| `print x` | Phát `getstatic java/lang/System/out Ljava/io/PrintStream;`, nạp x, gọi `invokevirtual java/io/PrintStream/println(I)V` cho int hoặc `println(Z)V` cho bool. |
+
+Dành slot 0 cho `String[] args`. Cấp một slot riêng từ 1 trở đi cho mỗi mã biến và biến tạm. Hai biến che tên nhau phải có hai slot. Đặt `.limit locals` bằng chỉ số slot lớn nhất cộng một, ít nhất là 1. Việc khởi tạo mặc định ở mục 2 bảo đảm mọi đường thực thi đều ghi giá trị trước khi đọc biến.
+
+Tính `.limit stack` từ độ sâu lớn nhất khi phát mã. Lệnh nạp tăng một, store giảm một, phép toán hai ngôi lấy hai và trả một, nhánh so sánh lấy hai, `ifeq` lấy một, lời gọi println lấy cả đối tượng và đối số. Theo dõi độ sâu trên từng nhánh. Hai đường tới nhãn hợp của phép so sánh đều phải mang đúng một int. Stack rỗng ở ranh giới giữa hai lệnh TAC và trước `return`. Kiểm tra lớp sinh ra bằng trình xác minh của JVM.
+
+## 5. Ca nghiệm thu xuyên suốt
+
+Dùng chương trình sau để bắt ba lỗi thường gặp cùng lúc: ghi nhầm biến bị che tên, đánh giá điều kiện do trước thân và gọi nhầm phiên bản println. Kết quả stdout kỳ vọng gồm bốn dòng theo thứ tự `3`, `1`, `true`, `false`.
+
+```text
+begin
+    int x = 1;
+    if (x == 1) then {
+        int x = 3;
+        print(x);
+    } else { print(0); }
+    print(x);
+    bool run = true;
+    do {
+        print(run);
+        run = false;
+    } while (run);
+    print(run);
+end
+```
+
+Một bản TAC kỳ vọng tương đương về hành vi như sau. `v0` và `v1` là hai khai báo int khác nhau của x. `v2` và `t0` có kiểu bool.
+
+```text
+v0 = 1
+t0 = v0 == 1
+ifFalse t0 goto L0
+v1 = 3
+print v1
+goto L1
+L0:
+print 0
+L1:
+print v0
+v2 = true
+L2:
+print v2
+v2 = false
+ifFalse v2 goto L3
+goto L2
+L3:
+print v2
+```
+
+## 6. Bộ kiểm thử và cách thu bằng chứng
+
+Trong bảng, các đoạn lệnh ngắn được đặt giữa `begin` và `end`. Với ca đúng, dịch vào thư mục đầu ra riêng, lắp ráp, chạy JVM và so sánh từng dòng stdout. Với ca sai, kiểm tra mã thoát, dòng lỗi, nguyên nhân và việc không sinh sản phẩm mới. Dùng thư mục đầu ra sạch cho mỗi ca để tránh lấy nhầm lớp của lần chạy trước.
+
+| Ca | Đầu vào hoặc tình huống | Kỳ vọng |
+|---|---|---|
+| Hồi quy BTL01 | `examples/ex1_de_bai.upl` | Qua cú pháp. Pha ngữ nghĩa phát hiện nhiều lỗi, gồm so sánh int với bool, khai báo lại x và đọc b trước khai báo. |
+| Hồi quy BTL01 | `examples/ex2_hop_le_for_long_nhau.upl` | Dùng để kiểm tra biên dịch và lắp ráp. Vòng đầu tăng i2 với điều kiện `i2 > 0`, có thể in rất nhiều dòng. Dùng ca hữu hạn bên dưới để đối chiếu stdout. |
+| Lỗi đầu vào | Các tệp ex3 đến ex6 trong `examples/` | Lần lượt kiểm tra lỗi cú pháp, từ vựng, comment chưa đóng và thiếu end. Không chuyển sang sinh TAC. |
+| Giá trị và kiểu | `int x; bool b; print(x); print(b); print(1+2*3); print(3>=3); print(true==false);` | Các dòng `0, false, 7, true, false`. |
+| Rẽ nhánh | `if (false) then {print(1);} if (false) then {print(2);} else {print(3);}` | Một dòng `3`. |
+| Vòng for hữu hạn | `for (int i=0; 3>i; i=i+1) {print(i);}` | Các dòng `0, 1, 2`. |
+| Các phần for rỗng | `bool b=true; for (;b;) {print(1); b=false;}` và riêng `for (;;) {}` | Ca đầu in một dòng `1`. Ca sau chỉ đối chiếu TAC, lắp ráp và kiểm tra bước nhảy về đầu vòng. |
+| Quay lại thân do | `int i=0; do { i=i+1; print(i); } while (2>i);` | Các dòng `1, 2`. |
+| Phạm vi | `for (int i=0; false; ) {} print(i);` và riêng `do {bool b=false;} while(b);` | Mỗi ca báo tên ngoài phạm vi ở lần đọc. |
+| Nhiều lỗi độc lập | Đặt `int a=true;`, `int a;`, `z=2;`, `if (1) then {}`, `print(false+1);` trên năm dòng liên tiếp | Báo sai kiểu khởi tạo, trùng khai báo, đích gán chưa khai báo, sai kiểu điều kiện và toán hạng. Vị trí phải khớp từng dòng. |
+| Gán và so sánh | `bool b; b=2; print(1==false); print(b>0);` | Báo ba lỗi độc lập về kiểu. |
+
+**Trình tự chạy đề xuất sau khi triển khai.** Giữ cách gọi BTL01 để xem AST, thêm chế độ `--compile` cho pipeline mới. Ví dụ dưới đây là giao diện đích. README khi nộp phải dùng đúng lệnh, phiên bản công cụ và đường dẫn đã chạy thành công. Ví dụ giả định một bản Jasmin đóng gói thành JAR chạy trực tiếp, thư mục `out` đã tồn tại và tên lớp là `UplMain`.
+
+```text
+make
+./upl examples/ex1_de_bai.upl
+./upl --compile tests/shadow_do.upl --out-dir out
+java -jar jasmin.jar -d out out/UplMain.j
+java -Xverify:all -cp out UplMain
+```
+
+Lệnh biên dịch tạo `out/UplMain.tac` và `out/UplMain.j`. Trên Windows dùng `.\upl.exe` và ghi rõ môi trường chạy Makefile. Với mỗi ca, lưu đầu vào, kỳ vọng, stdout/stderr thực tế, mã thoát và kết luận đạt/trượt. Ghi riêng lỗi compiler, lỗi lắp ráp và lỗi khi JVM chạy để truy được pha gây sai.
+
+## 7. Trình tự bàn giao và điều kiện hoàn tất
+
+1. **Ngữ nghĩa.** Tích hợp pha mới sau parser, chạy ca tên, phạm vi, kiểu và nhiều lỗi. Chốt quy ước ngôn ngữ trong báo cáo.
+2. **TAC.** Xuất quadruple thành văn bản, đối chiếu luồng điều khiển ở mục 3 và ví dụ mục 5. Kiểm tra mọi đích nhảy có nhãn và mỗi lần dùng biến tham chiếu đúng khai báo.
+3. **JVM.** Sinh Jasmin từ cùng TAC, lắp ráp và chạy ca hữu hạn với xác minh bytecode bật. Đối chiếu stdout ở mục 5 và 6.
+4. **Bộ nộp bắt buộc.** Bàn giao mã nguồn compiler đầy đủ, hướng dẫn cài đặt và chạy, bộ test UPL kèm kỳ vọng và kết quả thực tế, cùng bộ mẫu `.tac`, `.j`, `.class` sinh từ cùng đầu vào. Báo cáo mô tả kiến trúc các pha, bảng ký hiệu, luật ngữ nghĩa, biểu diễn TAC, bảng dịch TAC sang JVM, cách cấp slot và tính stack. Minh họa bằng đầu ra thu được từ compiler.
+5. **Tối ưu hóa tự chọn, tối đa 2 điểm cộng.** Sau khi ba phần bắt buộc đã đạt, có thể gấp hằng trên AST hoặc TAC trước backend. Nếu chọn, giải thích thuật toán, xuất AST và TAC trước/sau, ghi rõ pha nào thay đổi và bổ sung ca so sánh kết quả chạy khi bật/tắt tối ưu. Ví dụ `print(1+2*3);` phải in `7` trong cả hai chế độ.
