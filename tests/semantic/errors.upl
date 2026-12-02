@@ -1,0 +1,18 @@
+begin
+ int a=true;
+ int a;
+ z=2;
+ if (1) then {print(missing);}
+ print(false+1);
+ bool b; b=2;
+ print(1==false);
+ for (int i=0; false; i=x) {int x=2;}
+ print(i);
+ do { bool ok=false; } while (ok);
+ int self=self;
+ for (;2;) {}
+ do {} while (3);
+ if (true) then {int t=1;} else {print(t);}
+ print(p*q);
+ print(b>=false);
+end

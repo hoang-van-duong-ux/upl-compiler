@@ -70,7 +70,9 @@
 #line 6 "upl.y"
 
 #include <stdio.h>
+#include "tac.h"
 #include <stdlib.h>
+#include <string.h>
 #include "ast.h"
 
 int   yylex(void);
@@ -80,7 +82,7 @@ extern FILE *yyin;
 int   syn_errors = 0;
 Node *g_root     = NULL;
 
-#line 84 "upl.tab.c"
+#line 86 "upl.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -540,10 +542,10 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_uint8 yyrline[] =
 {
-       0,    52,    52,    57,    58,    62,    64,    66,    68,    70,
-      72,    74,    76,    78,    83,    87,    88,    92,    96,    97,
-      98,   102,   103,   107,   108,   113,   114,   115,   116,   120,
-     121,   125,   126,   130,   131,   132,   133
+       0,    54,    54,    59,    60,    64,    66,    68,    70,    72,
+      74,    76,    78,    80,    85,    89,    90,    94,    98,    99,
+     100,   104,   105,   109,   110,   115,   116,   117,   118,   122,
+     123,   127,   128,   132,   133,   134,   135
 };
 #endif
 
@@ -1244,75 +1246,75 @@ yydestruct (const char *yymsg,
   switch (yykind)
     {
     case YYSYMBOL_ID: /* "identifier"  */
-#line 44 "upl.y"
+#line 46 "upl.y"
             { free(((*yyvaluep).sval)); }
-#line 1250 "upl.tab.c"
+#line 1252 "upl.tab.c"
         break;
 
     case YYSYMBOL_stmt_list: /* stmt_list  */
-#line 45 "upl.y"
+#line 47 "upl.y"
             { free_ast(((*yyvaluep).node)); }
-#line 1256 "upl.tab.c"
+#line 1258 "upl.tab.c"
         break;
 
     case YYSYMBOL_stmt: /* stmt  */
-#line 45 "upl.y"
+#line 47 "upl.y"
             { free_ast(((*yyvaluep).node)); }
-#line 1262 "upl.tab.c"
+#line 1264 "upl.tab.c"
         break;
 
     case YYSYMBOL_block: /* block  */
-#line 45 "upl.y"
+#line 47 "upl.y"
             { free_ast(((*yyvaluep).node)); }
-#line 1268 "upl.tab.c"
+#line 1270 "upl.tab.c"
         break;
 
     case YYSYMBOL_assign: /* assign  */
-#line 45 "upl.y"
+#line 47 "upl.y"
             { free_ast(((*yyvaluep).node)); }
-#line 1274 "upl.tab.c"
+#line 1276 "upl.tab.c"
         break;
 
     case YYSYMBOL_for_init: /* for_init  */
-#line 45 "upl.y"
+#line 47 "upl.y"
             { free_ast(((*yyvaluep).node)); }
-#line 1280 "upl.tab.c"
+#line 1282 "upl.tab.c"
         break;
 
     case YYSYMBOL_for_update: /* for_update  */
-#line 45 "upl.y"
+#line 47 "upl.y"
             { free_ast(((*yyvaluep).node)); }
-#line 1286 "upl.tab.c"
+#line 1288 "upl.tab.c"
         break;
 
     case YYSYMBOL_opt_expr: /* opt_expr  */
-#line 45 "upl.y"
+#line 47 "upl.y"
             { free_ast(((*yyvaluep).node)); }
-#line 1292 "upl.tab.c"
+#line 1294 "upl.tab.c"
         break;
 
     case YYSYMBOL_expr: /* expr  */
-#line 45 "upl.y"
+#line 47 "upl.y"
             { free_ast(((*yyvaluep).node)); }
-#line 1298 "upl.tab.c"
+#line 1300 "upl.tab.c"
         break;
 
     case YYSYMBOL_add_expr: /* add_expr  */
-#line 45 "upl.y"
+#line 47 "upl.y"
             { free_ast(((*yyvaluep).node)); }
-#line 1304 "upl.tab.c"
+#line 1306 "upl.tab.c"
         break;
 
     case YYSYMBOL_mul_expr: /* mul_expr  */
-#line 45 "upl.y"
+#line 47 "upl.y"
             { free_ast(((*yyvaluep).node)); }
-#line 1310 "upl.tab.c"
+#line 1312 "upl.tab.c"
         break;
 
     case YYSYMBOL_factor: /* factor  */
-#line 45 "upl.y"
+#line 47 "upl.y"
             { free_ast(((*yyvaluep).node)); }
-#line 1316 "upl.tab.c"
+#line 1318 "upl.tab.c"
         break;
 
       default:
@@ -1608,199 +1610,199 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* program: "begin" stmt_list "end"  */
-#line 53 "upl.y"
+#line 55 "upl.y"
         { g_root = mk_program((yyvsp[-1].node), (yylsp[-2]).first_line); }
-#line 1614 "upl.tab.c"
+#line 1616 "upl.tab.c"
     break;
 
   case 3: /* stmt_list: %empty  */
-#line 57 "upl.y"
+#line 59 "upl.y"
                             { (yyval.node) = NULL; }
-#line 1620 "upl.tab.c"
+#line 1622 "upl.tab.c"
     break;
 
   case 4: /* stmt_list: stmt_list stmt  */
-#line 58 "upl.y"
+#line 60 "upl.y"
                             { (yyval.node) = append_stmt((yyvsp[-1].node), (yyvsp[0].node)); }
-#line 1626 "upl.tab.c"
+#line 1628 "upl.tab.c"
     break;
 
   case 5: /* stmt: type "identifier" ';'  */
-#line 63 "upl.y"
+#line 65 "upl.y"
         { (yyval.node) = mk_decl((yyvsp[-2].cstr), (yyvsp[-1].sval), NULL, (yylsp[-1]).first_line); }
-#line 1632 "upl.tab.c"
+#line 1634 "upl.tab.c"
     break;
 
   case 6: /* stmt: type "identifier" '=' expr ';'  */
-#line 65 "upl.y"
+#line 67 "upl.y"
         { (yyval.node) = mk_decl((yyvsp[-4].cstr), (yyvsp[-3].sval), (yyvsp[-1].node), (yylsp[-3]).first_line); }
-#line 1638 "upl.tab.c"
+#line 1640 "upl.tab.c"
     break;
 
   case 7: /* stmt: assign ';'  */
-#line 67 "upl.y"
+#line 69 "upl.y"
         { (yyval.node) = (yyvsp[-1].node); }
-#line 1644 "upl.tab.c"
+#line 1646 "upl.tab.c"
     break;
 
   case 8: /* stmt: "if" '(' expr ')' "then" block  */
-#line 69 "upl.y"
+#line 71 "upl.y"
         { (yyval.node) = mk_if((yyvsp[-3].node), (yyvsp[0].node), NULL, (yylsp[-5]).first_line); }
-#line 1650 "upl.tab.c"
+#line 1652 "upl.tab.c"
     break;
 
   case 9: /* stmt: "if" '(' expr ')' "then" block "else" block  */
-#line 71 "upl.y"
+#line 73 "upl.y"
         { (yyval.node) = mk_if((yyvsp[-5].node), (yyvsp[-2].node), (yyvsp[0].node), (yylsp[-7]).first_line); }
-#line 1656 "upl.tab.c"
+#line 1658 "upl.tab.c"
     break;
 
   case 10: /* stmt: "do" block "while" '(' expr ')' ';'  */
-#line 73 "upl.y"
+#line 75 "upl.y"
         { (yyval.node) = mk_dowhile((yyvsp[-5].node), (yyvsp[-2].node), (yylsp[-6]).first_line); }
-#line 1662 "upl.tab.c"
+#line 1664 "upl.tab.c"
     break;
 
   case 11: /* stmt: "for" '(' for_init ';' opt_expr ';' for_update ')' block  */
-#line 75 "upl.y"
+#line 77 "upl.y"
         { (yyval.node) = mk_for((yyvsp[-6].node), (yyvsp[-4].node), (yyvsp[-2].node), (yyvsp[0].node), (yylsp[-8]).first_line); }
-#line 1668 "upl.tab.c"
+#line 1670 "upl.tab.c"
     break;
 
   case 12: /* stmt: "print" '(' expr ')' ';'  */
-#line 77 "upl.y"
+#line 79 "upl.y"
         { (yyval.node) = mk_print((yyvsp[-2].node), (yylsp[-4]).first_line); }
-#line 1674 "upl.tab.c"
+#line 1676 "upl.tab.c"
     break;
 
   case 13: /* stmt: error ';'  */
-#line 79 "upl.y"
+#line 81 "upl.y"
         { yyerrok; (yyval.node) = NULL; }
-#line 1680 "upl.tab.c"
+#line 1682 "upl.tab.c"
     break;
 
   case 14: /* block: '{' stmt_list '}'  */
-#line 83 "upl.y"
+#line 85 "upl.y"
                             { (yyval.node) = mk_block((yyvsp[-1].node), (yylsp[-2]).first_line); }
-#line 1686 "upl.tab.c"
+#line 1688 "upl.tab.c"
     break;
 
   case 15: /* type: "int"  */
-#line 87 "upl.y"
+#line 89 "upl.y"
                             { (yyval.cstr) = "int"; }
-#line 1692 "upl.tab.c"
+#line 1694 "upl.tab.c"
     break;
 
   case 16: /* type: "bool"  */
-#line 88 "upl.y"
+#line 90 "upl.y"
                             { (yyval.cstr) = "bool"; }
-#line 1698 "upl.tab.c"
+#line 1700 "upl.tab.c"
     break;
 
   case 17: /* assign: "identifier" '=' expr  */
-#line 92 "upl.y"
+#line 94 "upl.y"
                             { (yyval.node) = mk_assign((yyvsp[-2].sval), (yyvsp[0].node), (yylsp[-2]).first_line); }
-#line 1704 "upl.tab.c"
+#line 1706 "upl.tab.c"
     break;
 
   case 18: /* for_init: %empty  */
-#line 96 "upl.y"
+#line 98 "upl.y"
                             { (yyval.node) = NULL; }
-#line 1710 "upl.tab.c"
+#line 1712 "upl.tab.c"
     break;
 
   case 19: /* for_init: type "identifier" '=' expr  */
-#line 97 "upl.y"
+#line 99 "upl.y"
                             { (yyval.node) = mk_decl((yyvsp[-3].cstr), (yyvsp[-2].sval), (yyvsp[0].node), (yylsp[-2]).first_line); }
-#line 1716 "upl.tab.c"
+#line 1718 "upl.tab.c"
     break;
 
   case 20: /* for_init: assign  */
-#line 98 "upl.y"
+#line 100 "upl.y"
                             { (yyval.node) = (yyvsp[0].node); }
-#line 1722 "upl.tab.c"
+#line 1724 "upl.tab.c"
     break;
 
   case 21: /* for_update: %empty  */
-#line 102 "upl.y"
+#line 104 "upl.y"
                             { (yyval.node) = NULL; }
-#line 1728 "upl.tab.c"
+#line 1730 "upl.tab.c"
     break;
 
   case 22: /* for_update: assign  */
-#line 103 "upl.y"
+#line 105 "upl.y"
                             { (yyval.node) = (yyvsp[0].node); }
-#line 1734 "upl.tab.c"
+#line 1736 "upl.tab.c"
     break;
 
   case 23: /* opt_expr: %empty  */
-#line 107 "upl.y"
+#line 109 "upl.y"
                             { (yyval.node) = NULL; }
-#line 1740 "upl.tab.c"
+#line 1742 "upl.tab.c"
     break;
 
   case 24: /* opt_expr: expr  */
-#line 108 "upl.y"
+#line 110 "upl.y"
                             { (yyval.node) = (yyvsp[0].node); }
-#line 1746 "upl.tab.c"
+#line 1748 "upl.tab.c"
     break;
 
   case 26: /* expr: add_expr ">" add_expr  */
-#line 114 "upl.y"
+#line 116 "upl.y"
                             { (yyval.node) = mk_binop(">",  (yyvsp[-2].node), (yyvsp[0].node), (yylsp[-1]).first_line); }
-#line 1752 "upl.tab.c"
+#line 1754 "upl.tab.c"
     break;
 
   case 27: /* expr: add_expr ">=" add_expr  */
-#line 115 "upl.y"
+#line 117 "upl.y"
                             { (yyval.node) = mk_binop(">=", (yyvsp[-2].node), (yyvsp[0].node), (yylsp[-1]).first_line); }
-#line 1758 "upl.tab.c"
+#line 1760 "upl.tab.c"
     break;
 
   case 28: /* expr: add_expr "==" add_expr  */
-#line 116 "upl.y"
+#line 118 "upl.y"
                             { (yyval.node) = mk_binop("==", (yyvsp[-2].node), (yyvsp[0].node), (yylsp[-1]).first_line); }
-#line 1764 "upl.tab.c"
+#line 1766 "upl.tab.c"
     break;
 
   case 30: /* add_expr: add_expr '+' mul_expr  */
-#line 121 "upl.y"
+#line 123 "upl.y"
                             { (yyval.node) = mk_binop("+", (yyvsp[-2].node), (yyvsp[0].node), (yylsp[-1]).first_line); }
-#line 1770 "upl.tab.c"
+#line 1772 "upl.tab.c"
     break;
 
   case 32: /* mul_expr: mul_expr '*' factor  */
-#line 126 "upl.y"
+#line 128 "upl.y"
                             { (yyval.node) = mk_binop("*", (yyvsp[-2].node), (yyvsp[0].node), (yylsp[-1]).first_line); }
-#line 1776 "upl.tab.c"
+#line 1778 "upl.tab.c"
     break;
 
   case 33: /* factor: "number"  */
-#line 130 "upl.y"
+#line 132 "upl.y"
                             { (yyval.node) = mk_num((yyvsp[0].ival), (yylsp[0]).first_line); }
-#line 1782 "upl.tab.c"
+#line 1784 "upl.tab.c"
     break;
 
   case 34: /* factor: "boolean literal"  */
-#line 131 "upl.y"
+#line 133 "upl.y"
                             { (yyval.node) = mk_bool((yyvsp[0].ival), (yylsp[0]).first_line); }
-#line 1788 "upl.tab.c"
+#line 1790 "upl.tab.c"
     break;
 
   case 35: /* factor: "identifier"  */
-#line 132 "upl.y"
+#line 134 "upl.y"
                             { (yyval.node) = mk_id((yyvsp[0].sval), (yylsp[0]).first_line); }
-#line 1794 "upl.tab.c"
+#line 1796 "upl.tab.c"
     break;
 
   case 36: /* factor: '(' expr ')'  */
-#line 133 "upl.y"
+#line 135 "upl.y"
                             { (yyval.node) = (yyvsp[-1].node); }
-#line 1800 "upl.tab.c"
+#line 1802 "upl.tab.c"
     break;
 
 
-#line 1804 "upl.tab.c"
+#line 1806 "upl.tab.c"
 
       default: break;
     }
@@ -2029,7 +2031,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 136 "upl.y"
+#line 138 "upl.y"
 
 
 void yyerror(const char *msg)
@@ -2043,25 +2045,43 @@ int main(int argc, char **argv)
     int rc;
     FILE *f;
 
-    if (argc < 2) {
-        fprintf(stderr, "Usage: %s <file.upl>\n", argv[0]);
+    int check = argc == 3 && strcmp(argv[1], "--check") == 0;
+    int tac = argc == 3 && strcmp(argv[1], "--tac") == 0;
+    if (argc != 2 && !check && !tac) {
+        fprintf(stderr, "Usage: %s [--check|--tac] <file.upl>\n", argv[0]);
         return 2;
     }
-    f = fopen(argv[1], "r");
-    if (!f) { perror(argv[1]); return 2; }
+    f = fopen(argv[argc-1], "r");
+    if (!f) { perror(argv[argc-1]); return 2; }
     yyin   = f;
-    g_file = argv[1];
+    g_file = argv[argc-1];
 
     rc = yyparse();
     fclose(f);
 
     if (rc == 0 && lex_errors == 0 && syn_errors == 0) {
+        if (check || tac) {
+            int errors = check_semantics(g_root);
+            int status = errors ? 1 : 0;
+            if (!errors && tac) {
+                TacProgram program = generate_tac(g_root);
+                if (!write_tac(stdout, &program)) {
+                    perror("writing TAC");
+                    status = 2;
+                }
+                free_tac(&program);
+            } else if (!errors) {
+                puts("Semantic analysis successful.");
+            }
+            free_ast(g_root);
+            return status;
+        }
         printf("Parsing successful. AST:\n");
         print_ast(g_root);
         free_ast(g_root);
         return 0;
     }
-    printf("Failed: %d lexical error(s), %d syntax error(s). AST not printed.\n",
+    fprintf(tac ? stderr : stdout, "Failed: %d lexical error(s), %d syntax error(s). AST not printed.\n",
            lex_errors, syn_errors);
     free_ast(g_root);
     return 1;

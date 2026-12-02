@@ -1,0 +1,10 @@
+begin
+ int x=1;
+ bool flag;
+ if (true) then { bool x=x>=1; print(x==flag); }
+ else { int x=3; print(x+1); }
+ for (int i=x; 3>i; i=i+1) { int x=i*2; print(x); }
+ for (;;) {}
+ do { bool x=true; print(x); } while (flag);
+ print(x+1);
+end

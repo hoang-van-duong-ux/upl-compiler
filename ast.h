@@ -19,7 +19,13 @@ typedef enum {
  *  BINOP  : text = toan tu, kids[0] = trai, kids[1] = phai
  *  NUM    : ival ;  BOOL : ival (0/1) ;  ID : text
  */
+typedef enum { TYPE_ERROR, TYPE_INT, TYPE_BOOL } UplType;
+
 typedef struct Node {
+    UplType type;
+    /* Non-owning links into the AST. Declaration nodes are symbol records. */
+    struct Node *declaration, *previous_visible;
+    unsigned scope_id, symbol_id;
     NodeKind     kind;
     int          line;
     char        *text;
@@ -44,6 +50,7 @@ Node *mk_id(char *name, int line);
 
 Node *append_stmt(Node *list, Node *stmt);   /* an toan voi stmt == NULL */
 void  print_ast(const Node *root);
+int check_semantics(Node *root);
 void  free_ast(Node *n);
 
 /* Bien toan cuc dung chung giua lexer / parser */

@@ -11,8 +11,8 @@ upl.tab.c upl.tab.h: upl.y ast.h
 lex.yy.c: upl.l upl.tab.h ast.h
 	flex upl.l
 
-upl: upl.tab.c lex.yy.c ast.c ast.h
-	$(CC) $(CFLAGS) -o $@ upl.tab.c lex.yy.c ast.c
+upl: upl.tab.c lex.yy.c ast.c semantic.c tac.c tac.h ast.h
+	$(CC) $(CFLAGS) -o $@ upl.tab.c lex.yy.c ast.c semantic.c tac.c
 
 lextest: lextest.c lex.yy.c upl.tab.h
 	$(CC) $(CFLAGS) -o $@ lextest.c lex.yy.c

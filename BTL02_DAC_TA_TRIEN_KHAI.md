@@ -1,6 +1,25 @@
 # Đặc tả triển khai BTL02 cho trình biên dịch UPL
 
-Tài liệu bàn giao cho lần triển khai tiếp theo. Mục tiêu là biên dịch một tệp UPL hợp lệ thành lớp chạy được trên JVM, đồng thời giải thích được quá trình chuyển từ AST qua TAC đến bytecode. Căn cứ chấm điểm là mục 2 và 3 của `BTL02_EN-2026-1.docx`. Các kết quả bên dưới là **kỳ vọng để kiểm thử**. Chỉ điền kết quả thực tế và đưa sản phẩm vào bộ nộp sau khi chạy compiler đã triển khai.
+Tài liệu bàn giao cho lần triển khai tiếp theo. Mục tiêu là biên dịch một tệp UPL hợp lệ thành lớp chạy được trên JVM, đồng thời giải thích được quá trình chuyển từ AST qua TAC đến bytecode. Căn cứ chấm điểm là mục 2 và 3 của `BTL02_EN-2026-1.docx`. Mục tiến độ ghi kết quả đã kiểm chứng. Các mục 5 và 6 mô tả kỳ vọng nghiệm thu.
+
+## Tiến độ ngày 03/12/2026
+
+| Hạng mục | Trạng thái và bằng chứng |
+|---|---|
+| Phân tích ngữ nghĩa (3,5 điểm theo đề) | **Đã triển khai** trong [semantic.c](semantic.c). Chế độ `--check` kiểm tra khai báo, phạm vi và kiểu. [Bộ test ngữ nghĩa](tests/semantic/check.py) đã chạy đạt, gồm ca hợp lệ, đối chiếu 18 chẩn đoán theo dòng và hồi quy sáu ví dụ BTL01. |
+| Sinh mã ba địa chỉ (3 điểm theo đề) | **Đã triển khai** trong [tac.c](tac.c) và [tac.h](tac.h). Chế độ `--tac` xuất quadruple có kiểu thành văn bản. [Bộ test TAC](tests/tac/check.py) đã chạy đạt khi đối chiếu tệp mẫu, thực thi các nhánh và vòng lặp, kiểm tra các thành phần for rỗng và đầu vào sai. |
+| Sinh bytecode JVM | **Bước tiếp theo** là dịch các quadruple sang Jasmin, lắp ráp tệp lớp rồi kiểm tra đầu ra trên JVM theo mục 4. |
+
+**Kết quả thực tế.** Với [control.upl](tests/tac/control.upl), compiler sinh mã khớp [control.tac](tests/tac/control.tac). Khi thực thi TAC bằng trình kiểm thử, bảy dòng đầu ra lần lượt là `false`, `0`, `3`, `2`, `3`, `true`, `5`.
+
+Để kiểm tra lại từ thư mục gốc của project trên Windows:
+
+```powershell
+.\upl.exe --check tests\semantic\valid.upl
+.\upl.exe --tac tests\tac\control.upl
+python tests/semantic/check.py
+python tests/tac/check.py
+```
 
 ## 1. Điểm bắt đầu trong project
 

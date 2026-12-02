@@ -85,7 +85,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 22 "upl.y"
+#line 24 "upl.y"
 
     int         ival;
     char       *sval;

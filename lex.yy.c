@@ -1,5 +1,6 @@
+#line 1 "lex.yy.c"
 
-#line 2 "lex.yy.c"
+#line 3 "lex.yy.c"
 
 #define  YY_INT_ALIGNED short int
 
@@ -551,9 +552,9 @@ static void lex_error(int line, int col, const char *msg, const char *text)
     fprintf(stderr, "%s:%d:%d: lexical error: %s '%s'\n", g_file, line, col, msg, text);
     lex_errors++;
 }
-#line 554 "lex.yy.c"
+#line 555 "lex.yy.c"
 
-#line 556 "lex.yy.c"
+#line 557 "lex.yy.c"
 
 #define INITIAL 0
 #define COMMENT 1
@@ -772,7 +773,7 @@ YY_DECL
 #line 36 "upl.l"
 
 
-#line 775 "lex.yy.c"
+#line 776 "lex.yy.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -1002,7 +1003,7 @@ YY_RULE_SETUP
 #line 83 "upl.l"
 YY_FATAL_ERROR( "flex scanner jammed" );
 	YY_BREAK
-#line 1005 "lex.yy.c"
+#line 1006 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
