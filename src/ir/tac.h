@@ -2,7 +2,7 @@
 #define UPL_TAC_H
 
 #include <stdio.h>
-#include "ast.h"
+#include "upl_type.h"
 
 typedef enum { TAC_NONE, TAC_LITERAL, TAC_VARIABLE, TAC_TEMP, TAC_TARGET } OperandKind;
 typedef struct {
@@ -28,8 +28,6 @@ typedef struct {
     unsigned temps, labels;
 } TacProgram;
 
-/* Input must have passed check_semantics. The returned code owns its operands. */
-TacProgram generate_tac(const Node *root);
 int write_tac(FILE *out, const TacProgram *program);
 void free_tac(TacProgram *program);
 

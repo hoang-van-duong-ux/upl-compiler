@@ -4,7 +4,7 @@ import os
 import subprocess
 
 root = Path(__file__).resolve().parents[2]
-upl = root / ("upl.exe" if os.name == "nt" else "upl")
+upl = root / "build/bin" / ("upl.exe" if os.name == "nt" else "upl")
 
 def run(name, *options):
     return subprocess.run([str(upl), *options, str(root / name)],

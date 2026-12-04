@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[2]
-compiler = root / ("upl.exe" if os.name == "nt" else "upl")
+compiler = root / "build/bin" / ("upl.exe" if os.name == "nt" else "upl")
 jar = Path(sys.argv[1]).resolve(strict=True)
 
 
@@ -26,7 +26,8 @@ def check(body, expected):
         assert output.splitlines() == expected, output
 
 
-check((root / "tests/tac/control.upl").read_text(), ["false", "0", "3", "2", "3", "true", "5"])
+sample = root / "samples/control"
+check((sample / "control.upl").read_text(), (sample / "expected.txt").read_text().splitlines())
 check("begin end", [])
 check("begin bool b; int n; print(b); print(n); print(4>=4); print(3>=4); "
       "print(4>4); print(false==false); print(2147483647+1); end",

@@ -4,7 +4,7 @@ Tài liệu bàn giao cho lần triển khai tiếp theo. Mục tiêu là biên 
 
 ## Nghiệm thu backend JVM ngày 04/12/2026
 
-Đã hoàn thành phương án A. Compiler đọc UPL, kiểm tra ngữ nghĩa, sinh TAC có kiểu và dịch trực tiếp danh sách quadruple thành Jasmin qua `--jasmin`. Jasmin 3.0.3 lắp ráp lớp `UplMain`; JVM chạy phương thức main. Bộ mẫu gồm [UPL](tests/tac/control.upl), [TAC](tests/tac/control.tac), [Jasmin](tests/jvm/UplMain.j) và [class](tests/jvm/UplMain.class).
+Đã hoàn thành phương án A. Compiler đọc UPL, kiểm tra ngữ nghĩa, sinh TAC có kiểu và dịch trực tiếp danh sách quadruple thành Jasmin qua `--jasmin`. Jasmin 3.0.3 lắp ráp lớp `UplMain`; JVM chạy phương thức main. Bộ mẫu gồm [UPL](../../samples/control/control.upl), [TAC](../../samples/control/control.tac), [Jasmin](../../samples/control/UplMain.j) và [class](../../samples/control/UplMain.class).
 
 Slot 0 dành cho args, mã biến bắt đầu từ slot 1 và vùng tạm bắt đầu ngay sau slot biến lớn nhất. Mỗi mẫu lệnh TAC bắt đầu và kết thúc với stack rỗng. Mức đỉnh là 0 cho nhãn/goto, 1 cho copy/kiểm tra điều kiện và 2 cho toán tử hai ngôi hoặc print. Backend lấy đỉnh lớn nhất để ghi giới hạn stack. Tại điểm hợp sau phép so sánh, cả hai đường đều để lại đúng một giá trị 0/1. Kiểu của toán hạng quyết định gọi println(I)V hay println(Z)V.
 
@@ -14,14 +14,12 @@ Từ thư mục gốc, cần Java trong PATH, MSYS2 với Bison, Flex và GCC n�
 
 ```powershell
 $env:Path = 'C:\msys64\ucrt64\bin;C:\msys64\usr\bin;' + $env:Path
-bison -d -v -o upl.tab.c upl.y
-flex -o lex.yy.c upl.l
-gcc -Wall -Wextra -o upl.exe upl.tab.c lex.yy.c ast.c semantic.c tac.c jasmin.c
+make
 
 $jar = Join-Path $env:TEMP 'upl-jasmin-3.0.3-all.jar'
 Invoke-WebRequest 'https://repo.maven.apache.org/maven2/ca/mcgill/sable/jasmin/3.0.3/jasmin-3.0.3-jar-with-dependencies.jar' -OutFile $jar
 New-Item -ItemType Directory -Force out | Out-Null
-.\upl.exe --jasmin tests\tac\control.upl | Set-Content -Encoding ascii out\UplMain.j
+.\build\bin\upl.exe --jasmin samples\control\control.upl | Set-Content -Encoding ascii out\UplMain.j
 if ($LASTEXITCODE -ne 0) { throw 'UPL compilation failed' }
 java -jar $jar -d out out\UplMain.j
 java -Xverify:all -cp out UplMain
@@ -34,17 +32,17 @@ python tests/jvm/check.py $jar
 
 | Hạng mục | Trạng thái và bằng chứng |
 |---|---|
-| Phân tích ngữ nghĩa (3,5 điểm theo đề) | **Đã triển khai** trong [semantic.c](semantic.c). Chế độ `--check` kiểm tra khai báo, phạm vi và kiểu. [Bộ test ngữ nghĩa](tests/semantic/check.py) đã chạy đạt, gồm ca hợp lệ, đối chiếu 18 chẩn đoán theo dòng và hồi quy sáu ví dụ BTL01. |
-| Sinh mã ba địa chỉ (3 điểm theo đề) | **Đã triển khai** trong [tac.c](tac.c) và [tac.h](tac.h). Chế độ `--tac` xuất quadruple có kiểu thành văn bản. [Bộ test TAC](tests/tac/check.py) đã chạy đạt khi đối chiếu tệp mẫu, thực thi các nhánh và vòng lặp, kiểm tra các thành phần for rỗng và đầu vào sai. |
+| Phân tích ngữ nghĩa (3,5 điểm theo đề) | **Đã triển khai** trong [semantic.c](../../src/frontend/semantic.c). Chế độ `--check` kiểm tra khai báo, phạm vi và kiểu. [Bộ test ngữ nghĩa](../../tests/semantic/check.py) đã chạy đạt, gồm ca hợp lệ, đối chiếu 18 chẩn đoán theo dòng và hồi quy sáu ví dụ BTL01. |
+| Sinh mã ba địa chỉ (3 điểm theo đề) | **Đã triển khai** trong [tac.c](../../src/ir/tac.c) và [tac.h](../../src/ir/tac.h). Chế độ `--tac` xuất quadruple có kiểu thành văn bản. [Bộ test TAC](../../tests/tac/check.py) đã chạy đạt khi đối chiếu tệp mẫu, thực thi các nhánh và vòng lặp, kiểm tra các thành phần for rỗng và đầu vào sai. |
 | Sinh bytecode JVM | **Bước tiếp theo** là dịch các quadruple sang Jasmin, lắp ráp tệp lớp rồi kiểm tra đầu ra trên JVM theo mục 4. |
 
-**Kết quả thực tế.** Với [control.upl](tests/tac/control.upl), compiler sinh mã khớp [control.tac](tests/tac/control.tac). Khi thực thi TAC bằng trình kiểm thử, bảy dòng đầu ra lần lượt là `false`, `0`, `3`, `2`, `3`, `true`, `5`.
+**Kết quả thực tế.** Với [control.upl](../../samples/control/control.upl), compiler sinh mã khớp [control.tac](../../samples/control/control.tac). Khi thực thi TAC bằng trình kiểm thử, bảy dòng đầu ra lần lượt là `false`, `0`, `3`, `2`, `3`, `true`, `5`.
 
 Để kiểm tra lại từ thư mục gốc của project trên Windows:
 
 ```powershell
-.\upl.exe --check tests\semantic\valid.upl
-.\upl.exe --tac tests\tac\control.upl
+.\build\bin\upl.exe --check tests\semantic\valid.upl
+.\build\bin\upl.exe --tac samples\control\control.upl
 python tests/semantic/check.py
 python tests/tac/check.py
 ```
@@ -53,7 +51,7 @@ python tests/tac/check.py
 
 | Thành phần hiện có | Cách tiếp nối |
 |---|---|
-| `upl.l`, `upl.y` | Flex trả token và vị trí. Bison dựng AST, đếm lỗi và phục hồi ở dấu chấm phẩy. Hàm `main` nằm cuối `upl.y`. Sau `yyparse()`, hiện chương trình in AST rồi gọi `free_ast`. Gắn các pha mới trước khi giải phóng cây. |
+| `upl.l`, `upl.y` | Flex trả token và vị trí. Bison dựng AST, đếm lỗi và phục hồi ở dấu chấm phẩy. Hàm `main` nằm trong `src/main.c`. Sau `yyparse()`, hiện chương trình in AST rồi gọi `free_ast`. Gắn các pha mới trước khi giải phóng cây. |
 | `ast.h`, `ast.c` | Dùng lại `Node`. Danh sách lệnh bắt đầu ở `kids[0]` của `N_PROGRAM/N_BLOCK`, nối bằng `next`. Mỗi nút có `line`. `N_DECL` giữ tên ở `text`, kiểu ở `text2`. Nút định danh và đích phép gán đều cần liên kết tới khai báo. |
 | `Makefile`, `lextest.c` | Mở rộng target `upl` để liên kết các mô-đun mới, giữ công cụ kiểm tra lexer. Sửa nguồn `.l/.y` rồi tái sinh tệp Flex/Bison qua hệ thống build. Target `test` hiện duyệt ví dụ và in ra màn hình, cần thêm bước so sánh với kỳ vọng cho BTL02. |
 | `examples/`, `CFG.pdf`, `Báo cáo BTL01.pdf` | Giữ bộ ví dụ và tài liệu BTL01 làm mốc đối chiếu. Dùng grammar đang build làm căn cứ viết chương trình UPL thử nghiệm. |
@@ -183,13 +181,13 @@ Trong bảng, các đoạn lệnh ngắn được đặt giữa `begin` và `end
 
 ```text
 make
-./upl examples/ex1_de_bai.upl
-./upl --compile tests/shadow_do.upl --out-dir out
+./build/bin/upl examples/ex1_de_bai.upl
+./build/bin/upl --compile tests/shadow_do.upl --out-dir out
 java -jar jasmin.jar -d out out/UplMain.j
 java -Xverify:all -cp out UplMain
 ```
 
-Lệnh biên dịch tạo `out/UplMain.tac` và `out/UplMain.j`. Trên Windows dùng `.\upl.exe` và ghi rõ môi trường chạy Makefile. Với mỗi ca, lưu đầu vào, kỳ vọng, stdout/stderr thực tế, mã thoát và kết luận đạt/trượt. Ghi riêng lỗi compiler, lỗi lắp ráp và lỗi khi JVM chạy để truy được pha gây sai.
+Lệnh biên dịch tạo `out/UplMain.tac` và `out/UplMain.j`. Trên Windows dùng `.\build\bin\upl.exe` và ghi rõ môi trường chạy Makefile. Với mỗi ca, lưu đầu vào, kỳ vọng, stdout/stderr thực tế, mã thoát và kết luận đạt/trượt. Ghi riêng lỗi compiler, lỗi lắp ráp và lỗi khi JVM chạy để truy được pha gây sai.
 
 ## 7. Trình tự bàn giao và điều kiện hoàn tất
 

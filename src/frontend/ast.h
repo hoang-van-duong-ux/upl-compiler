@@ -2,6 +2,8 @@
 #ifndef UPL_AST_H
 #define UPL_AST_H
 
+#include "upl_type.h"
+
 typedef enum {
     N_PROGRAM, N_BLOCK, N_DECL, N_ASSIGN, N_IF, N_DOWHILE, N_FOR,
     N_PRINT, N_BINOP, N_NUM, N_BOOL, N_ID
@@ -19,7 +21,6 @@ typedef enum {
  *  BINOP  : text = toan tu, kids[0] = trai, kids[1] = phai
  *  NUM    : ival ;  BOOL : ival (0/1) ;  ID : text
  */
-typedef enum { TYPE_ERROR, TYPE_INT, TYPE_BOOL } UplType;
 
 typedef struct Node {
     UplType type;
@@ -50,7 +51,6 @@ Node *mk_id(char *name, int line);
 
 Node *append_stmt(Node *list, Node *stmt);   /* an toan voi stmt == NULL */
 void  print_ast(const Node *root);
-int check_semantics(Node *root);
 void  free_ast(Node *n);
 
 /* Bien toan cuc dung chung giua lexer / parser */

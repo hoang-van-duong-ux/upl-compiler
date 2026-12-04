@@ -1,7 +1,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include "ast.h"
+#include "semantic.h"
 
 typedef struct {
     Node *visible;

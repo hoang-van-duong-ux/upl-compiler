@@ -1,6 +1,6 @@
 #include <stdlib.h>
 #include <string.h>
-#include "tac.h"
+#include "lower.h"
 
 static const Operand none = { TAC_NONE, TYPE_ERROR, 0, 0 };
 

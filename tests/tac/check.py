@@ -7,7 +7,8 @@ from pathlib import Path
 
 here = Path(__file__).resolve().parent
 root = here.parents[1]
-exe = root / ("upl.exe" if os.name == "nt" else "upl")
+sample = root / "samples/control"
+exe = root / "build/bin" / ("upl.exe" if os.name == "nt" else "upl")
 
 
 def compile_tac(path):
@@ -49,10 +50,10 @@ def execute(code):
     raise AssertionError("TAC execution exceeded the step limit")
 
 
-result = compile_tac(here / "control.upl")
+result = compile_tac(sample / "control.upl")
 assert result.returncode == 0, result.stderr
-assert result.stdout == (here / "control.tac").read_text()
-assert execute(result.stdout) == ["false", "0", "3", "2", "3", "true", "5"]
+assert result.stdout == (sample / "control.tac").read_text()
+assert execute(result.stdout) == (sample / "expected.txt").read_text().splitlines()
 with tempfile.TemporaryDirectory() as directory:
     source = Path(directory) / "case.upl"
     for body, expected in [
