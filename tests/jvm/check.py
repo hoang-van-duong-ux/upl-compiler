@@ -26,8 +26,10 @@ def check(body, expected):
         assert output.splitlines() == expected, output
 
 
-sample = root / "samples/control"
-check((sample / "control.upl").read_text(), (sample / "expected.txt").read_text().splitlines())
+for sample_name, filename in [("control", "control.upl"), ("shadow_do", "shadow_do.upl")]:
+    sample = root / "samples" / sample_name
+    check((sample / filename).read_text(), (sample / "expected.txt").read_text().splitlines())
+check("begin do { print(7); } while (false); end", ["7"])
 check("begin end", [])
 check("begin bool b; int n; print(b); print(n); print(4>=4); print(3>=4); "
       "print(4>4); print(false==false); print(2147483647+1); end",
@@ -37,4 +39,4 @@ check("begin " + " ".join(f"int x{i}={i};" for i in range(260))
 bad = subprocess.run([str(compiler), "--jasmin", str(root / "tests/semantic/errors.upl")],
                      capture_output=True)
 assert bad.returncode == 1 and not bad.stdout and b"semantic error" in bad.stderr
-print("Passed JVM verification/output for 4 programs and rejected invalid UPL.")
+print("Passed JVM verification/output for 6 programs and rejected invalid UPL.")

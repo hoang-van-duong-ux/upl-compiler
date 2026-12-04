@@ -1,0 +1,441 @@
+[
+  {
+    "name": "ex1_de_bai",
+    "source": "begin\n\tint x;\n\n\tint y=x+1;\n\n\t/*\tcomments\n\n\tcho nhiều dòng\n\n\t*/\n\n\tbool a;//comment cho một dòng\n\n\tif (x>a) then{\n\n\t\tint c=1;\n\n\t}else{\n\n\t\ty=x;\n\n\t\tx=x+1;\n\n\t}\n\n\tprint(a);\n\n\tif (x>=a) then{\n\n\tx=x+1;\n\n}\n\n\tbool x=a==b;\n\n\tdo{\n\n\t\tint b=1;\n\n\t\tb=b*10;\n\n\t\ta=(b+10)*b;\n\n\t}while(a>1);\n\n\tprint(a+1);\n\nend\n",
+    "expected": {
+      "errors": [
+        ":14: semantic error: operator '>'",
+        ":34: semantic error: undeclared variable 'b'",
+        ":34: semantic error: duplicate declaration of 'x'"
+      ],
+      "parse_ok": true
+    },
+    "stages": {
+      "parse": {
+        "exit": 0,
+        "stdout": "Parsing successful. AST:\nProgram  [line 1]\n|-- Decl: int x  [line 2]\n|-- Decl: int y  [line 4]\n|   `-- init: BinOp: +  [line 4]\n|       |-- left: Id: x  [line 4]\n|       `-- right: Num: 1  [line 4]\n|-- Decl: bool a  [line 12]\n|-- If  [line 14]\n|   |-- cond: BinOp: >  [line 14]\n|   |   |-- left: Id: x  [line 14]\n|   |   `-- right: Id: a  [line 14]\n|   |-- then: Block  [line 14]\n|   |   `-- Decl: int c  [line 16]\n|   |       `-- init: Num: 1  [line 16]\n|   `-- else: Block  [line 18]\n|       |-- Assign: y  [line 20]\n|       |   `-- Id: x  [line 20]\n|       `-- Assign: x  [line 22]\n|           `-- BinOp: +  [line 22]\n|               |-- left: Id: x  [line 22]\n|               `-- right: Num: 1  [line 22]\n|-- Print  [line 26]\n|   `-- Id: a  [line 26]\n|-- If  [line 28]\n|   |-- cond: BinOp: >=  [line 28]\n|   |   |-- left: Id: x  [line 28]\n|   |   `-- right: Id: a  [line 28]\n|   `-- then: Block  [line 28]\n|       `-- Assign: x  [line 30]\n|           `-- BinOp: +  [line 30]\n|               |-- left: Id: x  [line 30]\n|               `-- right: Num: 1  [line 30]\n|-- Decl: bool x  [line 34]\n|   `-- init: BinOp: ==  [line 34]\n|       |-- left: Id: a  [line 34]\n|       `-- right: Id: b  [line 34]\n|-- DoWhile  [line 36]\n|   |-- body: Block  [line 36]\n|   |   |-- Decl: int b  [line 38]\n|   |   |   `-- init: Num: 1  [line 38]\n|   |   |-- Assign: b  [line 40]\n|   |   |   `-- BinOp: *  [line 40]\n|   |   |       |-- left: Id: b  [line 40]\n|   |   |       `-- right: Num: 10  [line 40]\n|   |   `-- Assign: a  [line 42]\n|   |       `-- BinOp: *  [line 42]\n|   |           |-- left: BinOp: +  [line 42]\n|   |           |   |-- left: Id: b  [line 42]\n|   |           |   `-- right: Num: 10  [line 42]\n|   |           `-- right: Id: b  [line 42]\n|   `-- cond: BinOp: >  [line 44]\n|       |-- left: Id: a  [line 44]\n|       `-- right: Num: 1  [line 44]\n`-- Print  [line 46]\n    `-- BinOp: +  [line 46]\n        |-- left: Id: a  [line 46]\n        `-- right: Num: 1  [line 46]\n",
+        "stderr": ""
+      },
+      "tac": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "ex1_de_bai.upl:14: semantic error: operator '>' expects two int operands, got int and bool\nex1_de_bai.upl:28: semantic error: operator '>=' expects two int operands, got int and bool\nex1_de_bai.upl:34: semantic error: undeclared variable 'b'\nex1_de_bai.upl:34: semantic error: duplicate declaration of 'x' (first declared on line 2)\nex1_de_bai.upl:42: semantic error: 'a' expects bool, got int\nex1_de_bai.upl:44: semantic error: operator '>' expects two int operands, got bool and int\nex1_de_bai.upl:46: semantic error: operator '+' expects two int operands, got bool and int\n"
+      },
+      "jasmin": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "ex1_de_bai.upl:14: semantic error: operator '>' expects two int operands, got int and bool\nex1_de_bai.upl:28: semantic error: operator '>=' expects two int operands, got int and bool\nex1_de_bai.upl:34: semantic error: undeclared variable 'b'\nex1_de_bai.upl:34: semantic error: duplicate declaration of 'x' (first declared on line 2)\nex1_de_bai.upl:42: semantic error: 'a' expects bool, got int\nex1_de_bai.upl:44: semantic error: operator '>' expects two int operands, got bool and int\nex1_de_bai.upl:46: semantic error: operator '+' expects two int operands, got bool and int\n"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "ex2_hop_le_for_long_nhau",
+    "source": "begin\n    // Tinh tong 1..10 va in ra; dung id co chu so o cuoi (sum1, i2)\n    int sum1 = 0;\n    for (int i2 = 1; i2 > 0; i2 = i2 + 1) {\n        sum1 = sum1 + i2 * 2 + (3 + 4) * 5;\n        if (sum1 >= 100) then {\n            print(sum1);\n        } else {\n            bool ok = sum1 == 50;\n            print(ok);\n        }\n    }\n    for (; sum1 > 0; ) {          /* for voi cac phan rong */\n        sum1 = sum1 + 1;\n    }\n    bool flag = true;\n    do {\n        flag = false;\n    } while (flag == true);\n    print(1 + 2 * 3);\nend\n",
+    "expected": {
+      "assemble_only": true
+    },
+    "stages": {
+      "tac": {
+        "exit": 0,
+        "stdout": "v1 = 0\nv2 = 1\nL0:\nt0 = v2 > 0\nifFalse t0 goto L1\nt1 = v2 * 2\nt2 = v1 + t1\nt3 = 3 + 4\nt4 = t3 * 5\nt5 = t2 + t4\nv1 = t5\nt6 = v1 >= 100\nifFalse t6 goto L2\nprint v1\ngoto L3\nL2:\nt7 = v1 == 50\nv3 = t7\nprint v3\nL3:\nt8 = v2 + 1\nv2 = t8\ngoto L0\nL1:\nL4:\nt9 = v1 > 0\nifFalse t9 goto L5\nt10 = v1 + 1\nv1 = t10\ngoto L4\nL5:\nv4 = true\nL6:\nv4 = false\nt11 = v4 == true\nifFalse t11 goto L7\ngoto L6\nL7:\nt12 = 2 * 3\nt13 = 1 + t12\nprint t13\n",
+        "stderr": ""
+      },
+      "jasmin": {
+        "exit": 0,
+        "stdout": ".class public UplMain\n.super java/lang/Object\n\n.method public static main([Ljava/lang/String;)V\n    .limit stack 2\n    .limit locals 19\n    ldc 0\n    istore 1\n    ldc 1\n    istore 2\nL0:\n    iload 2\n    ldc 0\n    if_icmpgt True3\n    iconst_0\n    goto Join3\nTrue3:\n    iconst_1\nJoin3:\n    istore 5\n    iload 5\n    ifne Next4\n    goto_w L1\nNext4:\n    iload 2\n    ldc 2\n    imul\n    istore 6\n    iload 1\n    iload 6\n    iadd\n    istore 7\n    ldc 3\n    ldc 4\n    iadd\n    istore 8\n    iload 8\n    ldc 5\n    imul\n    istore 9\n    iload 7\n    iload 9\n    iadd\n    istore 10\n    iload 10\n    istore 1\n    iload 1\n    ldc 100\n    if_icmpge True11\n    iconst_0\n    goto Join11\nTrue11:\n    iconst_1\nJoin11:\n    istore 11\n    iload 11\n    ifne Next12\n    goto_w L2\nNext12:\n    getstatic java/lang/System/out Ljava/io/PrintStream;\n    iload 1\n    invokevirtual java/io/PrintStream/println(I)V\n    goto_w L3\nL2:\n    iload 1\n    ldc 50\n    if_icmpeq True16\n    iconst_0\n    goto Join16\nTrue16:\n    iconst_1\nJoin16:\n    istore 12\n    iload 12\n    istore 3\n    getstatic java/lang/System/out Ljava/io/PrintStream;\n    iload 3\n    invokevirtual java/io/PrintStream/println(Z)V\nL3:\n    iload 2\n    ldc 1\n    iadd\n    istore 13\n    iload 13\n    istore 2\n    goto_w L0\nL1:\nL4:\n    iload 1\n    ldc 0\n    if_icmpgt True25\n    iconst_0\n    goto Join25\nTrue25:\n    iconst_1\nJoin25:\n    istore 14\n    iload 14\n    ifne Next26\n    goto_w L5\nNext26:\n    iload 1\n    ldc 1\n    iadd\n    istore 15\n    iload 15\n    istore 1\n    goto_w L4\nL5:\n    ldc 1\n    istore 4\nL6:\n    ldc 0\n    istore 4\n    iload 4\n    ldc 1\n    if_icmpeq True34\n    iconst_0\n    goto Join34\nTrue34:\n    iconst_1\nJoin34:\n    istore 16\n    iload 16\n    ifne Next35\n    goto_w L7\nNext35:\n    goto_w L6\nL7:\n    ldc 2\n    ldc 3\n    imul\n    istore 17\n    ldc 1\n    iload 17\n    iadd\n    istore 18\n    getstatic java/lang/System/out Ljava/io/PrintStream;\n    iload 18\n    invokevirtual java/io/PrintStream/println(I)V\n    return\n.end method\n",
+        "stderr": ""
+      },
+      "assemble": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "ex3_loi_cu_phap_nhieu_dong",
+    "source": "begin\n    int x = ;                              // dong 2: thieu bieu thuc sau '='\n    int y = 5\n    y = y + 1;                             // dong 3-4: thieu ';' sau 5 (bao loi tai 'y' o dong 4)\n    x = x + * 2;                           // dong 5: toan tu '*' dat sai cho\n    for (int i = 0; i > 3; i = i + 1) {\n        print(i + );                       // dong 7: thieu toan hang (loi ben trong khoi)\n        print(i);\n    }\n    print(y)                               // dong 10: thieu ';' (bao loi tai 'int' o dong 11)\n    int z = 1;\nend\n",
+    "expected": {
+      "errors": [
+        ":2:13: syntax error, unexpected ';'",
+        ":5:13: syntax error, unexpected '*'"
+      ]
+    },
+    "stages": {
+      "tac": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "ex3_loi_cu_phap_nhieu_dong.upl:2:13: syntax error, unexpected ';', expecting identifier or number or boolean literal or '('\nex3_loi_cu_phap_nhieu_dong.upl:4:5: syntax error, unexpected identifier, expecting ';'\nex3_loi_cu_phap_nhieu_dong.upl:5:13: syntax error, unexpected '*', expecting identifier or number or boolean literal or '('\nex3_loi_cu_phap_nhieu_dong.upl:7:19: syntax error, unexpected ')', expecting identifier or number or boolean literal or '('\nex3_loi_cu_phap_nhieu_dong.upl:11:5: syntax error, unexpected int, expecting ';'\nFailed: 0 lexical error(s), 5 syntax error(s). AST not printed.\n"
+      },
+      "jasmin": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "ex3_loi_cu_phap_nhieu_dong.upl:2:13: syntax error, unexpected ';', expecting identifier or number or boolean literal or '('\nex3_loi_cu_phap_nhieu_dong.upl:4:5: syntax error, unexpected identifier, expecting ';'\nex3_loi_cu_phap_nhieu_dong.upl:5:13: syntax error, unexpected '*', expecting identifier or number or boolean literal or '('\nex3_loi_cu_phap_nhieu_dong.upl:7:19: syntax error, unexpected ')', expecting identifier or number or boolean literal or '('\nex3_loi_cu_phap_nhieu_dong.upl:11:5: syntax error, unexpected int, expecting ';'\nFailed: 0 lexical error(s), 5 syntax error(s). AST not printed.\n"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "ex4_loi_tu_vung",
+    "source": "begin\n    int x1 = 10;\n    int 2abc = 5;                   // id bat dau bang so\n    int ab1c = 7;                   // chu so nam giua id\n    int y = x1 @ 3;                 // ky tu khong hop le '@'\n    bool b = x1 > 3 # 4;            // ky tu khong hop le '#'\n    print(x1 + y);\nend\n",
+    "expected": {
+      "errors": [
+        ":3:9: lexical error: invalid identifier",
+        ":5:16: lexical error: illegal character"
+      ]
+    },
+    "stages": {
+      "tac": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "ex4_loi_tu_vung.upl:3:9: lexical error: invalid identifier (must start with a letter) '2abc'\nex4_loi_tu_vung.upl:4:9: lexical error: invalid identifier (digits allowed only at the end) 'ab1c'\nex4_loi_tu_vung.upl:5:16: lexical error: illegal character '@'\nex4_loi_tu_vung.upl:5:18: syntax error, unexpected number, expecting ';'\nex4_loi_tu_vung.upl:6:21: lexical error: illegal character '#'\nex4_loi_tu_vung.upl:6:23: syntax error, unexpected number, expecting ';'\nFailed: 4 lexical error(s), 2 syntax error(s). AST not printed.\n"
+      },
+      "jasmin": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "ex4_loi_tu_vung.upl:3:9: lexical error: invalid identifier (must start with a letter) '2abc'\nex4_loi_tu_vung.upl:4:9: lexical error: invalid identifier (digits allowed only at the end) 'ab1c'\nex4_loi_tu_vung.upl:5:16: lexical error: illegal character '@'\nex4_loi_tu_vung.upl:5:18: syntax error, unexpected number, expecting ';'\nex4_loi_tu_vung.upl:6:21: lexical error: illegal character '#'\nex4_loi_tu_vung.upl:6:23: syntax error, unexpected number, expecting ';'\nFailed: 4 lexical error(s), 2 syntax error(s). AST not printed.\n"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "ex5_comment_khong_dong",
+    "source": "begin\n    int x = 1;\n    /* comment nay quen dong\n    print(x);\nend\n",
+    "expected": {
+      "errors": [
+        ":3:5: lexical error: unterminated comment"
+      ]
+    },
+    "stages": {
+      "tac": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "ex5_comment_khong_dong.upl:3:5: lexical error: unterminated comment starting at '/*'\nex5_comment_khong_dong.upl:6:4: syntax error, unexpected end of file\nFailed: 1 lexical error(s), 1 syntax error(s). AST not printed.\n"
+      },
+      "jasmin": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "ex5_comment_khong_dong.upl:3:5: lexical error: unterminated comment starting at '/*'\nex5_comment_khong_dong.upl:6:4: syntax error, unexpected end of file\nFailed: 1 lexical error(s), 1 syntax error(s). AST not printed.\n"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "ex6_thieu_end",
+    "source": "begin\n    int x = 1;\n    print(x);\n",
+    "expected": {
+      "errors": [
+        ":4:14: syntax error, unexpected end of file"
+      ]
+    },
+    "stages": {
+      "tac": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "ex6_thieu_end.upl:4:14: syntax error, unexpected end of file\nFailed: 0 lexical error(s), 1 syntax error(s). AST not printed.\n"
+      },
+      "jasmin": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "ex6_thieu_end.upl:4:14: syntax error, unexpected end of file\nFailed: 0 lexical error(s), 1 syntax error(s). AST not printed.\n"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "types",
+    "source": "begin\nint x; bool b; print(x); print(b); print(1+2*3); print(3>=3); print(true==false);\nend\n",
+    "expected": {
+      "output": [
+        "0",
+        "false",
+        "7",
+        "true",
+        "false"
+      ]
+    },
+    "stages": {
+      "tac": {
+        "exit": 0,
+        "stdout": "v1 = 0\nv2 = false\nprint v1\nprint v2\nt0 = 2 * 3\nt1 = 1 + t0\nprint t1\nt2 = 3 >= 3\nprint t2\nt3 = true == false\nprint t3\n",
+        "stderr": ""
+      },
+      "jasmin": {
+        "exit": 0,
+        "stdout": ".class public UplMain\n.super java/lang/Object\n\n.method public static main([Ljava/lang/String;)V\n    .limit stack 2\n    .limit locals 7\n    ldc 0\n    istore 1\n    ldc 0\n    istore 2\n    getstatic java/lang/System/out Ljava/io/PrintStream;\n    iload 1\n    invokevirtual java/io/PrintStream/println(I)V\n    getstatic java/lang/System/out Ljava/io/PrintStream;\n    iload 2\n    invokevirtual java/io/PrintStream/println(Z)V\n    ldc 2\n    ldc 3\n    imul\n    istore 3\n    ldc 1\n    iload 3\n    iadd\n    istore 4\n    getstatic java/lang/System/out Ljava/io/PrintStream;\n    iload 4\n    invokevirtual java/io/PrintStream/println(I)V\n    ldc 3\n    ldc 3\n    if_icmpge True7\n    iconst_0\n    goto Join7\nTrue7:\n    iconst_1\nJoin7:\n    istore 5\n    getstatic java/lang/System/out Ljava/io/PrintStream;\n    iload 5\n    invokevirtual java/io/PrintStream/println(Z)V\n    ldc 1\n    ldc 0\n    if_icmpeq True9\n    iconst_0\n    goto Join9\nTrue9:\n    iconst_1\nJoin9:\n    istore 6\n    getstatic java/lang/System/out Ljava/io/PrintStream;\n    iload 6\n    invokevirtual java/io/PrintStream/println(Z)V\n    return\n.end method\n",
+        "stderr": ""
+      },
+      "assemble": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "jvm": {
+        "exit": 0,
+        "stdout": "0\nfalse\n7\ntrue\nfalse\n",
+        "stderr": ""
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "branches",
+    "source": "begin\nif(false) then {print(1);} if(false) then {print(2);} else {print(3);}\nend\n",
+    "expected": {
+      "output": [
+        "3"
+      ]
+    },
+    "stages": {
+      "tac": {
+        "exit": 0,
+        "stdout": "ifFalse false goto L0\nprint 1\nL0:\nifFalse false goto L1\nprint 2\ngoto L2\nL1:\nprint 3\nL2:\n",
+        "stderr": ""
+      },
+      "jasmin": {
+        "exit": 0,
+        "stdout": ".class public UplMain\n.super java/lang/Object\n\n.method public static main([Ljava/lang/String;)V\n    .limit stack 2\n    .limit locals 1\n    ldc 0\n    ifne Next0\n    goto_w L0\nNext0:\n    getstatic java/lang/System/out Ljava/io/PrintStream;\n    ldc 1\n    invokevirtual java/io/PrintStream/println(I)V\nL0:\n    ldc 0\n    ifne Next3\n    goto_w L1\nNext3:\n    getstatic java/lang/System/out Ljava/io/PrintStream;\n    ldc 2\n    invokevirtual java/io/PrintStream/println(I)V\n    goto_w L2\nL1:\n    getstatic java/lang/System/out Ljava/io/PrintStream;\n    ldc 3\n    invokevirtual java/io/PrintStream/println(I)V\nL2:\n    return\n.end method\n",
+        "stderr": ""
+      },
+      "assemble": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "jvm": {
+        "exit": 0,
+        "stdout": "3\n",
+        "stderr": ""
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "for",
+    "source": "begin\nfor(int i=0; 3>i; i=i+1) {print(i);}\nend\n",
+    "expected": {
+      "output": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "stages": {
+      "tac": {
+        "exit": 0,
+        "stdout": "v1 = 0\nL0:\nt0 = 3 > v1\nifFalse t0 goto L1\nprint v1\nt1 = v1 + 1\nv1 = t1\ngoto L0\nL1:\n",
+        "stderr": ""
+      },
+      "jasmin": {
+        "exit": 0,
+        "stdout": ".class public UplMain\n.super java/lang/Object\n\n.method public static main([Ljava/lang/String;)V\n    .limit stack 2\n    .limit locals 4\n    ldc 0\n    istore 1\nL0:\n    ldc 3\n    iload 1\n    if_icmpgt True2\n    iconst_0\n    goto Join2\nTrue2:\n    iconst_1\nJoin2:\n    istore 2\n    iload 2\n    ifne Next3\n    goto_w L1\nNext3:\n    getstatic java/lang/System/out Ljava/io/PrintStream;\n    iload 1\n    invokevirtual java/io/PrintStream/println(I)V\n    iload 1\n    ldc 1\n    iadd\n    istore 3\n    iload 3\n    istore 1\n    goto_w L0\nL1:\n    return\n.end method\n",
+        "stderr": ""
+      },
+      "assemble": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "jvm": {
+        "exit": 0,
+        "stdout": "0\n1\n2\n",
+        "stderr": ""
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "for_optional",
+    "source": "begin\nbool b=true; for(;b;) {print(1); b=false;}\nend\n",
+    "expected": {
+      "output": [
+        "1"
+      ]
+    },
+    "stages": {
+      "tac": {
+        "exit": 0,
+        "stdout": "v1 = true\nL0:\nifFalse v1 goto L1\nprint 1\nv1 = false\ngoto L0\nL1:\n",
+        "stderr": ""
+      },
+      "jasmin": {
+        "exit": 0,
+        "stdout": ".class public UplMain\n.super java/lang/Object\n\n.method public static main([Ljava/lang/String;)V\n    .limit stack 2\n    .limit locals 2\n    ldc 1\n    istore 1\nL0:\n    iload 1\n    ifne Next2\n    goto_w L1\nNext2:\n    getstatic java/lang/System/out Ljava/io/PrintStream;\n    ldc 1\n    invokevirtual java/io/PrintStream/println(I)V\n    ldc 0\n    istore 1\n    goto_w L0\nL1:\n    return\n.end method\n",
+        "stderr": ""
+      },
+      "assemble": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "jvm": {
+        "exit": 0,
+        "stdout": "1\n",
+        "stderr": ""
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "for_ever",
+    "source": "begin\nfor(;;) {}\nend\n",
+    "expected": {
+      "assemble_only": true,
+      "tac": [
+        "L0:",
+        "goto L0"
+      ]
+    },
+    "stages": {
+      "tac": {
+        "exit": 0,
+        "stdout": "L0:\ngoto L0\n",
+        "stderr": ""
+      },
+      "jasmin": {
+        "exit": 0,
+        "stdout": ".class public UplMain\n.super java/lang/Object\n\n.method public static main([Ljava/lang/String;)V\n    .limit stack 0\n    .limit locals 1\nL0:\n    goto_w L0\n    return\n.end method\n",
+        "stderr": ""
+      },
+      "assemble": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "do",
+    "source": "begin\nint i=0; do {i=i+1; print(i);} while(2>i);\nend\n",
+    "expected": {
+      "output": [
+        "1",
+        "2"
+      ]
+    },
+    "stages": {
+      "tac": {
+        "exit": 0,
+        "stdout": "v1 = 0\nL0:\nt0 = v1 + 1\nv1 = t0\nprint v1\nt1 = 2 > v1\nifFalse t1 goto L1\ngoto L0\nL1:\n",
+        "stderr": ""
+      },
+      "jasmin": {
+        "exit": 0,
+        "stdout": ".class public UplMain\n.super java/lang/Object\n\n.method public static main([Ljava/lang/String;)V\n    .limit stack 2\n    .limit locals 4\n    ldc 0\n    istore 1\nL0:\n    iload 1\n    ldc 1\n    iadd\n    istore 2\n    iload 2\n    istore 1\n    getstatic java/lang/System/out Ljava/io/PrintStream;\n    iload 1\n    invokevirtual java/io/PrintStream/println(I)V\n    ldc 2\n    iload 1\n    if_icmpgt True5\n    iconst_0\n    goto Join5\nTrue5:\n    iconst_1\nJoin5:\n    istore 3\n    iload 3\n    ifne Next6\n    goto_w L1\nNext6:\n    goto_w L0\nL1:\n    return\n.end method\n",
+        "stderr": ""
+      },
+      "assemble": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "jvm": {
+        "exit": 0,
+        "stdout": "1\n2\n",
+        "stderr": ""
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "for_scope",
+    "source": "begin\nfor(int i=0; false;) {} print(i);\nend\n",
+    "expected": {
+      "errors": [
+        ":2: semantic error: undeclared variable 'i'"
+      ],
+      "count": 1
+    },
+    "stages": {
+      "tac": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "for_scope.upl:2: semantic error: undeclared variable 'i'\n"
+      },
+      "jasmin": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "for_scope.upl:2: semantic error: undeclared variable 'i'\n"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "do_scope",
+    "source": "begin\ndo {bool b=false;} while(b);\nend\n",
+    "expected": {
+      "errors": [
+        ":2: semantic error: undeclared variable 'b'"
+      ],
+      "count": 1
+    },
+    "stages": {
+      "tac": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "do_scope.upl:2: semantic error: undeclared variable 'b'\n"
+      },
+      "jasmin": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "do_scope.upl:2: semantic error: undeclared variable 'b'\n"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "multiple",
+    "source": "begin\nint a=true;\nint a;\nz=2;\nif(1) then {}\nprint(false+1);\nend\n",
+    "expected": {
+      "errors": [
+        ":2: semantic error: 'a' expects int",
+        ":3: semantic error: duplicate declaration of 'a'",
+        ":4: semantic error: undeclared variable 'z'",
+        ":5: semantic error: condition expects bool",
+        ":6: semantic error: operator '+'"
+      ],
+      "count": 5
+    },
+    "stages": {
+      "tac": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "multiple.upl:2: semantic error: 'a' expects int, got bool\nmultiple.upl:3: semantic error: duplicate declaration of 'a' (first declared on line 2)\nmultiple.upl:4: semantic error: undeclared variable 'z'\nmultiple.upl:5: semantic error: condition expects bool, got int\nmultiple.upl:6: semantic error: operator '+' expects two int operands, got bool and int\n"
+      },
+      "jasmin": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "multiple.upl:2: semantic error: 'a' expects int, got bool\nmultiple.upl:3: semantic error: duplicate declaration of 'a' (first declared on line 2)\nmultiple.upl:4: semantic error: undeclared variable 'z'\nmultiple.upl:5: semantic error: condition expects bool, got int\nmultiple.upl:6: semantic error: operator '+' expects two int operands, got bool and int\n"
+      }
+    },
+    "status": "PASS"
+  },
+  {
+    "name": "assignment_compare",
+    "source": "begin\nbool b; b=2; print(1==false); print(b>0);\nend\n",
+    "expected": {
+      "errors": [
+        ":2: semantic error: 'b' expects bool",
+        ":2: semantic error: operator '=='",
+        ":2: semantic error: operator '>'"
+      ],
+      "count": 3
+    },
+    "stages": {
+      "tac": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "assignment_compare.upl:2: semantic error: 'b' expects bool, got int\nassignment_compare.upl:2: semantic error: operator '==' expects matching types, got int and bool\nassignment_compare.upl:2: semantic error: operator '>' expects two int operands, got bool and int\n"
+      },
+      "jasmin": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "assignment_compare.upl:2: semantic error: 'b' expects bool, got int\nassignment_compare.upl:2: semantic error: operator '==' expects matching types, got int and bool\nassignment_compare.upl:2: semantic error: operator '>' expects two int operands, got bool and int\n"
+      }
+    },
+    "status": "PASS"
+  }
+]

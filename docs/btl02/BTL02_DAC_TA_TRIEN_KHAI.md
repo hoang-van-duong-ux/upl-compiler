@@ -136,28 +136,32 @@ begin
 end
 ```
 
-Một bản TAC kỳ vọng tương đương về hành vi như sau. `v0` và `v1` là hai khai báo int khác nhau của x. `v2` và `t0` có kiểu bool.
+**Kết quả ngày 05/12/2026.** Compiler đã dựng AST và kiểm tra ngữ nghĩa thành công. Trong [TAC sinh thực tế](../../samples/shadow_do/shadow_do.tac), `v1` là x bên ngoài, `v2` là x trong nhánh then và `v3` là run. Hai lệnh in x vì thế đọc hai biến khác nhau. Thân do in run rồi gán false trước khi kiểm tra điều kiện. Backend dùng `println(I)V` để in int và `println(Z)V` để in bool.
 
 ```text
-v0 = 1
-t0 = v0 == 1
+v1 = 1
+t0 = v1 == 1
 ifFalse t0 goto L0
-v1 = 3
-print v1
+v2 = 3
+print v2
 goto L1
 L0:
 print 0
 L1:
-print v0
-v2 = true
+print v1
+v3 = true
 L2:
-print v2
-v2 = false
-ifFalse v2 goto L3
+print v3
+v3 = false
+ifFalse v3 goto L3
 goto L2
 L3:
-print v2
+print v3
 ```
+
+Jasmin 3.0.3 đã lắp ráp thành công. JVM chạy với `-Xverify:all`, trả mã 0 và in đúng bốn dòng. [Đầu vào](../../samples/shadow_do/shadow_do.upl) · [Jasmin](../../samples/shadow_do/UplMain.j) · [Class](../../samples/shadow_do/UplMain.class) · [Kỳ vọng](../../samples/shadow_do/expected.txt) · [Stdout thực tế](../../samples/shadow_do/actual.txt).
+
+Từ thư mục gốc, chạy `java -Xverify:all -cp samples/shadow_do UplMain` để xem đầu ra của lớp mẫu. Chạy `make test-jvm` với `JASMIN_JAR` đã thiết lập để biên dịch lại từ UPL và đối chiếu stdout. Bộ test còn chạy một vòng do có điều kiện false ngay từ đầu để xác nhận thân vẫn thực thi một lần.
 
 ## 6. Bộ kiểm thử và cách thu bằng chứng
 
@@ -177,22 +181,24 @@ Trong bảng, các đoạn lệnh ngắn được đặt giữa `begin` và `end
 | Nhiều lỗi độc lập | Đặt `int a=true;`, `int a;`, `z=2;`, `if (1) then {}`, `print(false+1);` trên năm dòng liên tiếp | Báo sai kiểu khởi tạo, trùng khai báo, đích gán chưa khai báo, sai kiểu điều kiện và toán hạng. Vị trí phải khớp từng dòng. |
 | Gán và so sánh | `bool b; b=2; print(1==false); print(b>0);` | Báo ba lỗi độc lập về kiểu. |
 
-**Trình tự chạy đề xuất sau khi triển khai.** Giữ cách gọi BTL01 để xem AST, thêm chế độ `--compile` cho pipeline mới. Ví dụ dưới đây là giao diện đích. README khi nộp phải dùng đúng lệnh, phiên bản công cụ và đường dẫn đã chạy thành công. Ví dụ giả định một bản Jasmin đóng gói thành JAR chạy trực tiếp, thư mục `out` đã tồn tại và tên lớp là `UplMain`.
+**Kết quả ngày 05/12/2026.** Đạt 16/16 ca trong [báo cáo thực tế](section6-results.json). Năm ca hữu hạn đã được lắp ráp và chạy với `java -Xverify:all`, hai ca chỉ biên dịch và lắp ráp (ex2 và vòng for vô hạn), chín ca có lỗi trả mã 1 ở cả hai chế độ xuất TAC và Jasmin. Compiler không xuất mã ở các ca lỗi. Riêng ex1 đã chạy thành công ở chế độ phân tích cú pháp trước khi kiểm tra các lỗi ngữ nghĩa.
 
-```text
-make
-./build/bin/upl examples/ex1_de_bai.upl
-./build/bin/upl --compile tests/shadow_do.upl --out-dir out
-java -jar jasmin.jar -d out out/UplMain.j
-java -Xverify:all -cp out UplMain
+**Tái hiện từ thư mục gốc** sau khi build compiler và chuẩn bị Jasmin 3.0.3 theo [README](../../README.md). Trên PowerShell, đặt `$env:JASMIN_JAR` trỏ đến JAR rồi chạy:
+
+```powershell
+python tests/acceptance/section6.py "$env:JASMIN_JAR" --report build/section6.json
 ```
 
-Lệnh biên dịch tạo `out/UplMain.tac` và `out/UplMain.j`. Trên Windows dùng `.\build\bin\upl.exe` và ghi rõ môi trường chạy Makefile. Với mỗi ca, lưu đầu vào, kỳ vọng, stdout/stderr thực tế, mã thoát và kết luận đạt/trượt. Ghi riêng lỗi compiler, lỗi lắp ráp và lỗi khi JVM chạy để truy được pha gây sai.
+[Bộ kiểm thử](../../tests/acceptance/section6.py) tạo thư mục tạm mới cho mỗi ca, lưu đầu vào, kỳ vọng, mã thoát, stdout và stderr của từng bước đã chạy vào JSON. Khóa `status` cho biết PASS/FAIL; ca trượt có thêm `reason`. Với ca hợp lệ, bộ test gọi lần lượt `--tac`, `--jasmin` và Jasmin Assembler, kiểm tra sự tồn tại của class rồi chạy JVM cho các ca có stdout kỳ vọng. Với ca sai, bộ test đối chiếu vị trí và nguyên nhân chẩn đoán, kiểm tra stdout rỗng và thư mục chỉ còn tệp nguồn. Lệnh kiểm thử trả mã khác 0 nếu có ca trượt.
 
 ## 7. Trình tự bàn giao và điều kiện hoàn tất
 
-1. **Ngữ nghĩa.** Tích hợp pha mới sau parser, chạy ca tên, phạm vi, kiểu và nhiều lỗi. Chốt quy ước ngôn ngữ trong báo cáo.
-2. **TAC.** Xuất quadruple thành văn bản, đối chiếu luồng điều khiển ở mục 3 và ví dụ mục 5. Kiểm tra mọi đích nhảy có nhãn và mỗi lần dùng biến tham chiếu đúng khai báo.
-3. **JVM.** Sinh Jasmin từ cùng TAC, lắp ráp và chạy ca hữu hạn với xác minh bytecode bật. Đối chiếu stdout ở mục 5 và 6.
-4. **Bộ nộp bắt buộc.** Bàn giao mã nguồn compiler đầy đủ, hướng dẫn cài đặt và chạy, bộ test UPL kèm kỳ vọng và kết quả thực tế, cùng bộ mẫu `.tac`, `.j`, `.class` sinh từ cùng đầu vào. Báo cáo mô tả kiến trúc các pha, bảng ký hiệu, luật ngữ nghĩa, biểu diễn TAC, bảng dịch TAC sang JVM, cách cấp slot và tính stack. Minh họa bằng đầu ra thu được từ compiler.
-5. **Tối ưu hóa tự chọn, tối đa 2 điểm cộng.** Sau khi ba phần bắt buộc đã đạt, có thể gấp hằng trên AST hoặc TAC trước backend. Nếu chọn, giải thích thuật toán, xuất AST và TAC trước/sau, ghi rõ pha nào thay đổi và bổ sung ca so sánh kết quả chạy khi bật/tắt tối ưu. Ví dụ `print(1+2*3);` phải in `7` trong cả hai chế độ.
+Bộ nộp ngày 05/12/2026 gồm ba phần bắt buộc: ngữ nghĩa, TAC và sinh bytecode qua Jasmin. Tối ưu hóa AST/TAC là phần tự chọn chưa triển khai.
+
+| Bước nghiệm thu | Tài liệu và điều kiện đạt |
+|---|---|
+| 1. Dựng compiler | Giải nén bộ nộp, vào thư mục có Makefile. Theo [README](../../README.md), chạy `make -j` để tạo upl và lextest từ mã nguồn. |
+| 2. Kiểm tra frontend và TAC | Chạy `make test`. Ca sai phải trả lỗi đúng vị trí; TAC của chương trình hợp lệ phải khớp mẫu và cho đầu ra kỳ vọng. |
+| 3. Kiểm tra JVM | Thiết lập JASMIN_JAR rồi chạy `make test-jvm`. Sáu chương trình hợp lệ phải qua xác minh JVM và khớp stdout. Đầu vào sai phải dừng trước khi phát Jasmin. |
+| 4. Đối chiếu kết quả | Chạy lại mục 6 vào báo cáo mới, đối chiếu cả 16 ca với [kết quả thực tế](section6-results.json). Chạy lớp từ mỗi thư mục [control](../../samples/control) và [shadow_do](../../samples/shadow_do), so stdout với expected.txt cùng thư mục. |
+| 5. Đọc báo cáo và kiểm kê | [Báo cáo BTL02](BAO_CAO_BTL02.md) mô tả kiến trúc, bảng ký hiệu, luật kiểu, quadruple, dịch TAC sang JVM, cấp local slot và giới hạn stack. Mỗi bộ mẫu có UPL, TAC, Jasmin và class tương ứng. |
