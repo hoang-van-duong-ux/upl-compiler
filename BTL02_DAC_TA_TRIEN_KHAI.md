@@ -2,6 +2,34 @@
 
 Tài liệu bàn giao cho lần triển khai tiếp theo. Mục tiêu là biên dịch một tệp UPL hợp lệ thành lớp chạy được trên JVM, đồng thời giải thích được quá trình chuyển từ AST qua TAC đến bytecode. Căn cứ chấm điểm là mục 2 và 3 của `BTL02_EN-2026-1.docx`. Mục tiến độ ghi kết quả đã kiểm chứng. Các mục 5 và 6 mô tả kỳ vọng nghiệm thu.
 
+## Nghiệm thu backend JVM ngày 04/12/2026
+
+Đã hoàn thành phương án A. Compiler đọc UPL, kiểm tra ngữ nghĩa, sinh TAC có kiểu và dịch trực tiếp danh sách quadruple thành Jasmin qua `--jasmin`. Jasmin 3.0.3 lắp ráp lớp `UplMain`; JVM chạy phương thức main. Bộ mẫu gồm [UPL](tests/tac/control.upl), [TAC](tests/tac/control.tac), [Jasmin](tests/jvm/UplMain.j) và [class](tests/jvm/UplMain.class).
+
+Slot 0 dành cho args, mã biến bắt đầu từ slot 1 và vùng tạm bắt đầu ngay sau slot biến lớn nhất. Mỗi mẫu lệnh TAC bắt đầu và kết thúc với stack rỗng. Mức đỉnh là 0 cho nhãn/goto, 1 cho copy/kiểm tra điều kiện và 2 cho toán tử hai ngôi hoặc print. Backend lấy đỉnh lớn nhất để ghi giới hạn stack. Tại điểm hợp sau phép so sánh, cả hai đường đều để lại đúng một giá trị 0/1. Kiểu của toán hạng quyết định gọi println(I)V hay println(Z)V.
+
+### Tái hiện trên Windows bằng PowerShell
+
+Từ thư mục gốc, cần Java trong PATH, MSYS2 với Bison, Flex và GCC nếu build lại. Dùng các lệnh dưới đây cho phiên bản hiện tại thay cho ví dụ giao diện đề xuất ở mục 6.
+
+```powershell
+$env:Path = 'C:\msys64\ucrt64\bin;C:\msys64\usr\bin;' + $env:Path
+bison -d -v -o upl.tab.c upl.y
+flex -o lex.yy.c upl.l
+gcc -Wall -Wextra -o upl.exe upl.tab.c lex.yy.c ast.c semantic.c tac.c jasmin.c
+
+$jar = Join-Path $env:TEMP 'upl-jasmin-3.0.3-all.jar'
+Invoke-WebRequest 'https://repo.maven.apache.org/maven2/ca/mcgill/sable/jasmin/3.0.3/jasmin-3.0.3-jar-with-dependencies.jar' -OutFile $jar
+New-Item -ItemType Directory -Force out | Out-Null
+.\upl.exe --jasmin tests\tac\control.upl | Set-Content -Encoding ascii out\UplMain.j
+if ($LASTEXITCODE -ne 0) { throw 'UPL compilation failed' }
+java -jar $jar -d out out\UplMain.j
+java -Xverify:all -cp out UplMain
+python tests/jvm/check.py $jar
+```
+
+**Kết quả thực tế.** JVM đã in bảy dòng cho mẫu control theo thứ tự `false, 0, 3, 2, 3, true, 5`. Bộ test đã lắp ráp và chạy bốn chương trình trong thư mục mới cho từng ca, bao gồm chương trình rỗng, giá trị mặc định, tràn số int, so sánh bool và biến/tạm có chỉ số slot vượt 255. Đầu vào sai ngữ nghĩa trả mã lỗi và không phát Jasmin. Hai bộ hồi quy TAC và ngữ nghĩa đều đạt.
+
 ## Tiến độ ngày 03/12/2026
 
 | Hạng mục | Trạng thái và bằng chứng |

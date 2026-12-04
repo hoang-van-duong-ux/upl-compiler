@@ -70,7 +70,7 @@
 #line 6 "upl.y"
 
 #include <stdio.h>
-#include "tac.h"
+#include "jasmin.h"
 #include <stdlib.h>
 #include <string.h>
 #include "ast.h"
@@ -2047,8 +2047,9 @@ int main(int argc, char **argv)
 
     int check = argc == 3 && strcmp(argv[1], "--check") == 0;
     int tac = argc == 3 && strcmp(argv[1], "--tac") == 0;
-    if (argc != 2 && !check && !tac) {
-        fprintf(stderr, "Usage: %s [--check|--tac] <file.upl>\n", argv[0]);
+    int jasmin = argc == 3 && strcmp(argv[1], "--jasmin") == 0;
+    if (argc != 2 && !check && !tac && !jasmin) {
+        fprintf(stderr, "Usage: %s [--check|--tac|--jasmin] <file.upl>\n", argv[0]);
         return 2;
     }
     f = fopen(argv[argc-1], "r");
@@ -2060,12 +2061,14 @@ int main(int argc, char **argv)
     fclose(f);
 
     if (rc == 0 && lex_errors == 0 && syn_errors == 0) {
-        if (check || tac) {
+        if (check || tac || jasmin) {
             int errors = check_semantics(g_root);
             int status = errors ? 1 : 0;
-            if (!errors && tac) {
+            if (!errors && (tac || jasmin)) {
                 TacProgram program = generate_tac(g_root);
-                if (!write_tac(stdout, &program)) {
+                if (jasmin) {
+                    if (!write_jasmin(stdout, &program)) status = 2;
+                } else if (!write_tac(stdout, &program)) {
                     perror("writing TAC");
                     status = 2;
                 }
@@ -2081,7 +2084,7 @@ int main(int argc, char **argv)
         free_ast(g_root);
         return 0;
     }
-    fprintf(tac ? stderr : stdout, "Failed: %d lexical error(s), %d syntax error(s). AST not printed.\n",
+    fprintf(tac || jasmin ? stderr : stdout, "Failed: %d lexical error(s), %d syntax error(s). AST not printed.\n",
            lex_errors, syn_errors);
     free_ast(g_root);
     return 1;
